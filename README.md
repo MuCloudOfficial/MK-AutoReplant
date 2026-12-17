@@ -25,4 +25,4 @@
 
 ## 更新记录
 
-- **Beta 001**：修复右键成熟作物时崩溃（`IllegalArgumentException: Cannot spawn an entity for org.bukkit.entity.Item`）；掉落改用 `dropItemNaturally` 走原版掉落；补 `Ageable` 判定与空值保护。
+- **VoidLand V0 Beta.1**：修复右键成熟作物时崩溃（`IllegalArgumentException: Cannot spawn an entity for org.bukkit.entity.Item`）；掉落改用 `dropItemNaturally` 走原版掉落；补 `Ageable` 判定与空值保护。
