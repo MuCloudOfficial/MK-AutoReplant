@@ -1,32 +1,49 @@
 package me.mucloud.plugin.MK.AutoReplant
 
+import org.bukkit.Material
+import org.bukkit.Sound
 import org.bukkit.Tag
+import org.bukkit.block.Block
 import org.bukkit.block.data.Ageable
-import org.bukkit.entity.EntityType
-import org.bukkit.entity.Item
 import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.block.Action
 import org.bukkit.event.player.PlayerInteractEvent
-import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.EquipmentSlot
 
-object Listener : Listener{
+object Listener : Listener {
 
-    @EventHandler fun onInteract(e: PlayerInteractEvent){
-        if(e.action == Action.RIGHT_CLICK_BLOCK &&
-                Tag.CROPS.isTagged(e.clickedBlock!!.type) &&
-                (e.clickedBlock!!.blockData as Ageable).age == (e.clickedBlock!!.blockData as Ageable).maximumAge
-                ){
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    fun onInteract(e: PlayerInteractEvent) {
+        if (e.action != Action.RIGHT_CLICK_BLOCK) return
+        if (e.hand != EquipmentSlot.HAND) return
+        if (e.player.isSneaking) return
 
-            for(isl: ItemStack in e.clickedBlock!!.drops){
-                (e.player.world.spawnEntity(e.clickedBlock!!.location, EntityType.DROPPED_ITEM) as Item).itemStack = isl
-            }
+        val block: Block = e.clickedBlock ?: return
+        if (!Tag.CROPS.isTagged(block.type)) return
 
-            val a: Ageable = e.clickedBlock!!.blockData as Ageable
-            a.age = 0
+        val data = block.blockData as? Ageable ?: return
+        if (data.age != data.maximumAge) return
 
-            e.clickedBlock!!.blockData = a
+        val world = block.world
+        val loc = block.location
+        val crop = block.type
+
+        // 用玩家手里的工具走原版掉落表，附魔（时运/精准采集等）与普通收获一致
+        val drops = block.getDrops(e.player.inventory.itemInMainHand)
+        drops.forEach { item ->
+            world.dropItemNaturally(loc.add(0.5, 0.5, 0.5), item)
         }
-    }
 
+        // 原版收获的粒子 + 音效
+        world.playSound(loc, Sound.BLOCK_CROP_BREAK, 1.0f, 1.0f)
+
+        // 同一格直接重种：age 归零
+        val fresh = crop.createBlockData() as Ageable
+        fresh.age = 0
+        block.blockData = fresh
+
+        e.isCancelled = true
+    }
 }
