@@ -23,8 +23,8 @@
 
 ## VoidLand V0 Beta.1
 
-- 修复右键成熟作物时崩溃：IllegalArgumentException: Cannot spawn an entity for org.bukkit.entity.Item
-- 掉落改为走原版掉落表（Block#getDrops(主手) + dropItemNaturally），时运 / 精准采集等附魔会正常生效
-- 补 Ageable 判定与空值保护，不再对非成熟作物或非作物方块强转出错
-- 右键交互触发后取消原事件，避免方块被再次右键破坏
-- 触发时播放作物收获音效
+- 修复右键收获成熟作物时服务器报错崩溃的问题
+- 自动收获的掉落物现在会正常享受时运、精准采集等附魔效果
+- 修复对非成熟作物、非作物方块右键时可能出现的异常
+- 收获时不再会误把方块打掉
+- 收获时加入作物破坏音效
