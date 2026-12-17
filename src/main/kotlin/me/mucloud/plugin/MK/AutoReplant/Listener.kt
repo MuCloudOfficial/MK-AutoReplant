@@ -18,7 +18,6 @@ object Listener : Listener {
     fun onInteract(e: PlayerInteractEvent) {
         if (e.action != Action.RIGHT_CLICK_BLOCK) return
         if (e.hand != EquipmentSlot.HAND) return
-        if (e.player.isSneaking) return
 
         val block: Block = e.clickedBlock ?: return
         if (!Tag.CROPS.isTagged(block.type)) return
